@@ -148,7 +148,7 @@ export async function POST(request: Request) {
       });
 
       // The title model call runs alongside the chat stream instead of
-      // before it; the stream stays open until the title is saved.
+      // before it; onFinish awaits it after saving the reply.
       titlePromise = generateTitleFromUserMessage({ message })
         .then(async (title) => {
           await updateChatTitleById({ chatId: id, title });
@@ -188,7 +188,7 @@ export async function POST(request: Request) {
     let finalMergedUsage: AppUsage | undefined;
 
     const stream = createUIMessageStream({
-      execute: async ({ writer: dataStream }) => {
+      execute: ({ writer: dataStream }) => {
         const result = streamText({
           model: myProvider.languageModel(selectedChatModel),
           system: systemPrompt({ selectedChatModel, requestHints }),
@@ -260,8 +260,6 @@ export async function POST(request: Request) {
             sendReasoning: true,
           })
         );
-
-        await titlePromise;
       },
       generateId: generateUUID,
       onFinish: async ({ messages }) => {
@@ -275,6 +273,8 @@ export async function POST(request: Request) {
             chatId: id,
           })),
         });
+
+        await titlePromise;
 
         if (finalMergedUsage) {
           try {
