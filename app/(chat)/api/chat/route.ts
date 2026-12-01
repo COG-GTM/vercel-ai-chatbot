@@ -148,7 +148,7 @@ export async function POST(request: Request) {
       });
 
       // The title model call runs alongside the chat stream instead of
-      // before it; onFinish awaits it after saving the reply.
+      // before it; onFinish awaits it after saving the reply and usage.
       titlePromise = generateTitleFromUserMessage({ message })
         .then(async (title) => {
           await updateChatTitleById({
@@ -278,8 +278,6 @@ export async function POST(request: Request) {
           })),
         });
 
-        await titlePromise;
-
         if (finalMergedUsage) {
           try {
             await updateChatLastContextById({
@@ -290,6 +288,8 @@ export async function POST(request: Request) {
             console.warn("Unable to persist last usage for chat", id, err);
           }
         }
+
+        await titlePromise;
       },
       onError: () => {
         return "Oops, an error occurred!";
