@@ -37,6 +37,7 @@ import {
   saveChat,
   saveMessages,
   updateChatLastContextById,
+  updateChatTitleById,
 } from "@/lib/db/queries";
 import type { DBMessage } from "@/lib/db/schema";
 import { ChatSDKError } from "@/lib/errors";
@@ -47,6 +48,8 @@ import { generateTitleFromUserMessage } from "../../actions";
 import { type PostRequestBody, postRequestBodySchema } from "./schema";
 
 export const maxDuration = 60;
+
+const DEFAULT_CHAT_TITLE = "New chat";
 
 let globalStreamContext: ResumableStreamContext | null = null;
 
@@ -128,6 +131,7 @@ export async function POST(request: Request) {
 
     const chat = await getChatById({ id });
     let messagesFromDb: DBMessage[] = [];
+    let titlePromise: Promise<void> | undefined;
 
     if (chat) {
       if (chat.userId !== session.user.id) {
@@ -136,17 +140,26 @@ export async function POST(request: Request) {
       // Only fetch messages if chat already exists
       messagesFromDb = await getMessagesByChatId({ id });
     } else {
-      const title = await generateTitleFromUserMessage({
-        message,
-      });
-
       await saveChat({
         id,
         userId: session.user.id,
-        title,
+        title: DEFAULT_CHAT_TITLE,
         visibility: selectedVisibilityType,
       });
-      // New chat - no need to fetch messages, it's empty
+
+      // The title model call runs alongside the chat stream instead of
+      // before it; onFinish awaits it after saving the reply and usage.
+      titlePromise = generateTitleFromUserMessage({ message })
+        .then(async (title) => {
+          await updateChatTitleById({
+            chatId: id,
+            userId: session.user.id,
+            title,
+          });
+        })
+        .catch((err) => {
+          console.warn("Unable to generate title for chat", id, err);
+        });
     }
 
     const uiMessages = [...convertToUIMessages(messagesFromDb), message];
@@ -275,6 +288,8 @@ export async function POST(request: Request) {
             console.warn("Unable to persist last usage for chat", id, err);
           }
         }
+
+        await titlePromise;
       },
       onError: () => {
         return "Oops, an error occurred!";
