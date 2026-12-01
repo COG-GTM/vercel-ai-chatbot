@@ -151,7 +151,11 @@ export async function POST(request: Request) {
       // before it; onFinish awaits it after saving the reply.
       titlePromise = generateTitleFromUserMessage({ message })
         .then(async (title) => {
-          await updateChatTitleById({ chatId: id, title });
+          await updateChatTitleById({
+            chatId: id,
+            userId: session.user.id,
+            title,
+          });
         })
         .catch((err) => {
           console.warn("Unable to generate title for chat", id, err);

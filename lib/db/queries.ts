@@ -506,13 +506,18 @@ export async function updateChatVisibilityById({
 
 export async function updateChatTitleById({
   chatId,
+  userId,
   title,
 }: {
   chatId: string;
+  userId: string;
   title: string;
 }) {
   try {
-    return await db.update(chat).set({ title }).where(eq(chat.id, chatId));
+    return await db
+      .update(chat)
+      .set({ title })
+      .where(and(eq(chat.id, chatId), eq(chat.userId, userId)));
   } catch (_error) {
     throw new ChatSDKError(
       "bad_request:database",
