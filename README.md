@@ -84,7 +84,7 @@ Set `AUTH_SECRET` (generate one with `openssl rand -base64 32`) and `POSTGRES_UR
 | --- | --- |
 | `AI_GATEWAY_API_KEY` | Model responses when not deployed on Vercel |
 | `BLOB_READ_WRITE_TOKEN` | File uploads |
-| `REDIS_URL` | Resumable streams, once re-enabled: the `resumableStream` call in `app/(chat)/api/chat/route.ts` is commented out, so this currently has no effect |
+| `REDIS_URL` | Reconnecting to a reply after a page reload (`/api/chat/[id]/stream`). Only a reply that finished in the last 15 seconds is restored: the `resumableStream` call in `app/(chat)/api/chat/route.ts` is commented out, so replies still in progress can't be resumed |
 | `BRAIN_ENGINE_URL`, `BRAIN_ENGINE_API_KEY` | The `searchFlights` tool, served by [brain-engine](brain-engine/) |
 
 ### Install and run
