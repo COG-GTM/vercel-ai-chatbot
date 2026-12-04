@@ -75,7 +75,7 @@ If the project is set up on Vercel, it's recommended you use [Vercel Environment
 Without Vercel, copy the example file and fill it in yourself:
 
 ```bash
-cp .env.example .env.local
+cp -n .env.example .env.local # -n keeps an existing .env.local
 chmod 600 .env.local # keep secrets readable only by you
 ```
 
