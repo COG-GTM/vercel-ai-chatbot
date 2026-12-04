@@ -56,7 +56,7 @@ You can deploy your own version of the Next.js AI Chatbot to Vercel with one cli
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org) 20.9 or later (required by Next.js 16)
+- [Node.js](https://nodejs.org) 20.9 or later, except 21 (Next.js 16 needs 20.9+, and a dependency, `glob` 13, supports only 20 and 22+)
 - pnpm 9, the version pinned by `packageManager` in [package.json](package.json): `npm install -g pnpm@9.12.3` (works on any Node.js version; Node.js 25 and later no longer include Corepack)
 - A PostgreSQL 13 or later database: a local server, a Docker container or a hosted one such as [Neon](https://vercel.com/marketplace/neon). `pnpm db:migrate` creates the tables but not the database itself, so create it first (for example `createdb chatbot`)
 
