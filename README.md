@@ -54,13 +54,40 @@ You can deploy your own version of the Next.js AI Chatbot to Vercel with one cli
 
 ## Running locally
 
-You will need to use the environment variables [defined in `.env.example`](.env.example) to run Next.js AI Chatbot. It's recommended you use [Vercel Environment Variables](https://vercel.com/docs/projects/environment-variables) for this, but a `.env` file is all that is necessary.
+### Prerequisites
 
-> Note: You should not commit your `.env` file or it will expose secrets that will allow others to control access to your various AI and authentication provider accounts.
+- [Node.js](https://nodejs.org) 20.9 or later (required by Next.js 16)
+- pnpm 9, the version pinned by `packageManager` in [package.json](package.json). Node.js 25 and later no longer include Corepack, so install it with `npm install -g pnpm@9.12.3`
+- A PostgreSQL database: a local server, a Docker container or a hosted one such as [Neon](https://vercel.com/marketplace/neon)
+
+### Environment variables
+
+You will need to use the environment variables [defined in `.env.example`](.env.example) to run Next.js AI Chatbot, in a `.env.local` file in the repository root. `pnpm db:migrate` reads only `.env.local`, so a `.env` file alone makes it fail with `POSTGRES_URL is not defined`.
+
+> Note: You should not commit your `.env.local` file or it will expose secrets that will allow others to control access to your various AI and authentication provider accounts.
+
+If the project is set up on Vercel, it's recommended you use [Vercel Environment Variables](https://vercel.com/docs/projects/environment-variables) and pull them into `.env.local`:
 
 1. Install Vercel CLI: `npm i -g vercel`
 2. Link local instance with Vercel and GitHub accounts (creates `.vercel` directory): `vercel link`
 3. Download your environment variables: `vercel env pull`
+
+Without Vercel, copy the example file and fill it in yourself:
+
+```bash
+cp .env.example .env.local
+```
+
+Set `AUTH_SECRET` (generate one with `openssl rand -base64 32`) and `POSTGRES_URL` (for example `postgres://postgres:postgres@localhost:5432/chatbot`). Those two are enough for the app to start and create a guest session. Delete the lines you don't fill in. The others turn on more features:
+
+| Variable | Needed for |
+| --- | --- |
+| `AI_GATEWAY_API_KEY` | Model responses when not deployed on Vercel |
+| `BLOB_READ_WRITE_TOKEN` | File uploads |
+| `REDIS_URL` | Resumable streams |
+| `BRAIN_ENGINE_URL`, `BRAIN_ENGINE_API_KEY` | The `searchFlights` tool, served by [brain-engine](brain-engine/) |
+
+### Install and run
 
 ```bash
 pnpm install
