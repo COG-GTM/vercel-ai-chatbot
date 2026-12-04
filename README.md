@@ -79,7 +79,7 @@ Without Vercel, copy the example file and fill it in yourself:
 chmod 600 .env.local # keep secrets readable only by you
 ```
 
-Set `AUTH_SECRET` (generate one with `openssl rand -base64 32`) and `POSTGRES_URL` (for example `postgres://postgres:postgres@localhost:5432/chatbot`). Those two are enough for the app to start and create a guest session. Delete the lines you don't fill in. The others turn on more features:
+Set `AUTH_SECRET` (generate one with `openssl rand -base64 32`) and `POSTGRES_URL` (for example `postgres://<user>:<password>@localhost:5432/chatbot`, with your own role and password). Those two are enough for the app to start and create a guest session. Delete the lines you don't fill in. The others turn on more features:
 
 | Variable | Needed for |
 | --- | --- |
