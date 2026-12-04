@@ -57,8 +57,8 @@ You can deploy your own version of the Next.js AI Chatbot to Vercel with one cli
 ### Prerequisites
 
 - [Node.js](https://nodejs.org) 20.9 or later (required by Next.js 16)
-- pnpm 9, the version pinned by `packageManager` in [package.json](package.json). Node.js 25 and later no longer include Corepack, so install it with `npm install -g pnpm@9.12.3`
-- A PostgreSQL database: a local server, a Docker container or a hosted one such as [Neon](https://vercel.com/marketplace/neon)
+- pnpm 9, the version pinned by `packageManager` in [package.json](package.json): `npm install -g pnpm@9.12.3` (works on any Node.js version; Node.js 25 and later no longer include Corepack)
+- A PostgreSQL 13 or later database: a local server, a Docker container or a hosted one such as [Neon](https://vercel.com/marketplace/neon). `pnpm db:migrate` creates the tables but not the database itself, so create it first (for example `createdb chatbot`)
 
 ### Environment variables
 
@@ -84,7 +84,7 @@ Set `AUTH_SECRET` (generate one with `openssl rand -base64 32`) and `POSTGRES_UR
 | --- | --- |
 | `AI_GATEWAY_API_KEY` | Model responses when not deployed on Vercel |
 | `BLOB_READ_WRITE_TOKEN` | File uploads |
-| `REDIS_URL` | Resumable streams |
+| `REDIS_URL` | Resumable streams, once re-enabled: the `resumableStream` call in `app/(chat)/api/chat/route.ts` is commented out, so this currently has no effect |
 | `BRAIN_ENGINE_URL`, `BRAIN_ENGINE_API_KEY` | The `searchFlights` tool, served by [brain-engine](brain-engine/) |
 
 ### Install and run
